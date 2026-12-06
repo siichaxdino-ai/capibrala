@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>รหัสลับ 190769 • เดินจับมือพี่อิงไปดูพลุ & ตู้ถ่ายรูป ❤️📸🎆</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #050814;
+      font-family: 'Mali', sans-serif;
+      touch-action: none;
+    }
+    button, label {
+      touch-action: manipulation;
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #game-canvas:active { cursor: grabbing; }
+
+    /* ======================================
+       หน้าจอใส่รหัสเข้าเกม (190769)
+       ====================================== */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #281447, #060918 75%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+      transition: opacity 0.5s ease;
+    }
+    .lock-icon {
+      font-size: 3.2rem;
+      margin-bottom: 8px;
+      animation: floatIcon 2.2s ease-in-out infinite;
+    }
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    #lock-screen h2 {
+      margin: 0 0 6px;
+      font-size: clamp(1.4rem, 4.5vw, 2rem);
+      color: #ff9ec4;
+    }
+    #lock-screen p {
+      margin: 0 0 20px;
+      color: #cfd4ff;
+      font-size: 0.95rem;
+    }
+    .pin-dots {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .pin-dots.shake {
+      animation: shakeAnim 0.4s ease;
+    }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+    .pin-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #ff85b3;
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled {
+      background: #ff4785;
+      box-shadow: 0 0 12px rgba(255, 71, 133, 0.85);
+      transform: scale(1.15);
+    }
+    #pin-error {
+      min-height: 22px;
+      font-size: 0.9rem;
+      color: #ff8095;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 68px);
+      gap: 12px;
+    }
+    .key-btn {
+      height: 60px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+      font-family: 'Mali', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .key-btn:hover { background: rgba(255, 133, 179, 0.28); }
+    .key-btn:active { transform: scale(0.92); background: rgba(255, 71, 133, 0.55); }
+    .key-btn.fn { font-size: 0.95rem; color: #ffd1e3; }
+
+    /* ======================================
+       หน้าจอเลือกตัวละคร & อัปโหลดรูปลงพลุ
+       ====================================== */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(35, 20, 68, 0.92), rgba(5, 8, 20, 0.98));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      transition: opacity 0.5s ease;
+      overflow-y: auto;
+      touch-action: pan-y;
+    }
+    #start-screen h1 {
+      font-size: clamp(1.5rem, 4.2vw, 2.5rem);
+      margin: 0 0 8px;
+      color: #ff9ec4;
+      text-shadow: 0 0 24px rgba(255, 105, 180, 0.65);
+    }
+    #start-screen p {
+      font-size: clamp(0.88rem, 2.6vw, 1.04rem);
+      color: #d8dcff;
+      max-width: 490px;
+      line-height: 1.5;
+      margin: 0 0 18px;
+    }
+
+    .gender-selector {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 18px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .gender-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 20px;
+      padding: 13px 20px;
+      width: 138px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .gender-card:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.14); }
+    .gender-card.selected {
+      border-color: #ff6ba6;
+      background: rgba(255, 107, 166, 0.28);
+      box-shadow: 0 0 22px rgba(255, 107, 166, 0.45);
+    }
+    .gender-icon { font-size: 2.5rem; line-height: 1; }
+    .gender-label { font-weight: 700; font-size: 1rem; color: #fff; }
+
+    .photo-upload-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px dashed rgba(255, 158, 196, 0.65);
+      border-radius: 18px;
+      padding: 10px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 390px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .photo-upload-box:hover { background: rgba(255, 107, 166, 0.2); }
+    #fw-photo-preview {
+      width: 48px;
+      height: 60px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid #ff85b3;
+      background: #1a1f3d;
+    }
+    .upload-text { text-align: left; font-size: 0.85rem; line-height: 1.4; }
+    .upload-text strong { color: #ff9ec4; display: block; font-size: 0.94rem; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff5e99, #ff2a75);
+      color: white;
+      border: none;
+      padding: 13px 34px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-family: 'Mali', sans-serif;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(255, 42, 117, 0.5);
+      transition: transform 0.2s;
+    }
+    .btn-primary:hover { transform: scale(1.05); }
+
+    /* HUD */
+    #hud-top {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 92%;
+      max-width: 540px;
+      pointer-events: none;
+    }
+    #objective-box {
+      background: rgba(12, 15, 34, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 158, 196, 0.5);
+      color: #fff;
+      padding: 9px 20px;
+      border-radius: 30px;
+      font-size: clamp(0.88rem, 2.7vw, 1.04rem);
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.45);
+    }
+    #drag-hint {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.75);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 3px 12px;
+      border-radius: 14px;
+    }
+    #stall-toast {
+      background: rgba(255, 244, 214, 0.94);
+      color: #5b2c06;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+
+    /* จอยสติ๊กลาก */
+    #drag-joystick {
+      position: fixed;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.08), rgba(255, 117, 168, 0.2));
+      border: 2px solid rgba(255, 158, 196, 0.6);
+      backdrop-filter: blur(4px);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 25;
+      display: none;
+    }
+    #drag-knob {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff85b3, #ff2a75);
+      border: 2px solid #fff;
+      box-shadow: 0 0 14px rgba(255, 42, 117, 0.8);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* ปุ่ม Action */
+    #action-container {
+      position: fixed;
+      bottom: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .action-btn {
+      background: linear-gradient(135deg, #ff75a8, #ff1e6e);
+      color: #fff;
+      border: 2px solid #fff;
+      padding: 13px 30px;
+      border-radius: 50px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      font-family: 'Mali', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(255, 46, 121, 0.75);
+      animation: pulseBtn 1.5s infinite;
+      white-space: nowrap;
+    }
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* กล่องคำพูดบอกรัก */
+    #love-dialog {
+      position: fixed;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      color: #d61c59;
+      padding: 14px 24px;
+      border-radius: 24px;
+      border: 3px solid #ff75a8;
+      box-shadow: 0 10px 40px rgba(255, 42, 117, 0.5);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      width: 88%;
+      max-width: 450px;
+    }
+    #love-dialog.show { opacity: 1; transform: translateX(-50%) scale(1); }
+    #love-dialog .main-text { font-size: clamp(1.35rem, 4.3vw, 2rem); font-weight: 700; margin: 0; }
+    #love-dialog .sub-text { font-size: clamp(0.84rem, 2.5vw, 1rem); color: #555; margin: 5px 0 0; }
+
+    /* ปุ่มเสริมหลังบอกรัก */
+    #post-buttons {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 94%;
+      max-width: 600px;
+    }
+    .mini-btn {
+      background: rgba(16, 20, 44, 0.84);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border: 1.5px solid rgba(255, 158, 196, 0.55);
+      padding: 8px 14px;
+      border-radius: 25px;
+      font-family: 'Mali', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: rgba(255, 117, 168, 0.55); }
+
+    /* ป้ายชื่อลอย */
+    .floating-tag {
+      position: fixed;
+      z-index: 15;
+      pointer-events: none;
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transform: translate(-50%, -100%);
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    }
+    #name-tag { background: rgba(255, 42, 117, 0.85); }
+    #booth-tag { background: rgba(138, 43, 226, 0.85); }
+
+    /* UI ตู้ถ่ายรูป */
+    #photobooth-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+      padding: 18px;
+    }
+    .pb-top { display: flex; justify-content: space-between; align-items: center; pointer-events: auto; }
+    .pb-badge {
+      background: rgba(255, 42, 117, 0.88);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 25px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      border: 2px solid #fff;
+    }
+    .pb-close {
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      border: 1.5px solid #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-family: 'Mali', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #pb-viewfinder {
+      position: fixed;
+      top: 48%;
+      left: 50%;
+      transform: translate(-50%, -54%);
+      width: min(76vw, 330px);
+      height: min(76vw, 330px);
+      border: 4px dashed rgba(255, 255, 255, 0.88);
+      border-radius: 22px;
+      pointer-events: none;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #pb-countdown { font-size: 5rem; font-weight: 700; color: #fff; text-shadow: 0 0 25px #ff2a75; }
+    .pb-bottom {
+      pointer-events: auto;
+      background: rgba(15, 18, 40, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 158, 196, 0.45);
+      border-radius: 24px;
+      padding: 13px;
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .pb-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .pb-chip {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 18px;
+      font-family: 'Mali', sans-serif;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+    .pb-chip.active { background: #ff4785; border-color: #fff; font-weight: 700; }
+
+    #camera-flash {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease-out;
+    }
+    #photo-result-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 20, 0.9);
+      backdrop-filter: blur(8px);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 16px;
+    }
+    #captured-img {
+      max-width: min(85vw, 355px);
+      max-height: 62vh;
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(255, 71, 133, 0.45);
+      touch-action: auto;
+    }
+    .result-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  </style>
+</head>
+<body>
+
+  <canvas id="game-canvas"></canvas>
+
+  <div id="drag-joystick"><div id="drag-knob"></div></div>
+  <div id="name-tag" class="floating-tag">พี่อิง 💕</div>
+  <div id="booth-tag" class="floating-tag">ตู้ถ่ายรูป 📸</div>
+
+  <!-- หน้าจอรหัสผ่านเข้าเกม 190769 -->
+  <div id="lock-screen">
+    <div class="lock-icon" id="lock-icon">🔒</div>
+    <h2>ใส่รหัสผ่านเข้าเกม 💕</h2>
+    <p>กรอกรหัสลับ 6 หลักเพื่อปลดล็อกโลกของเรา</p>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+    <div id="pin-error"></div>
+    <div class="keypad">
+      <button class="key-btn" data-num="1">1</button>
+      <button class="key-btn" data-num="2">2</button>
+      <button class="key-btn" data-num="3">3</button>
+      <button class="key-btn" data-num="4">4</button>
+      <button class="key-btn" data-num="5">5</button>
+      <button class="key-btn" data-num="6">6</button>
+      <button class="key-btn" data-num="7">7</button>
+      <button class="key-btn" data-num="8">8</button>
+      <button class="key-btn" data-num="9">9</button>
+      <button class="key-btn fn" data-action="clear">ล้าง</button>
+      <button class="key-btn" data-num="0">0</button>
+      <button class="key-btn fn" data-action="del">⌫</button>
+    </div>
+  </div>
+
+  <!-- หน้าจอเลือกตัวละคร & อัปโหลดรูปลงพลุ -->
+  <div id="start-screen">
+    <h1>ค่ำคืนใต้แสงพลุกับพี่อิง 🎆</h1>
+    <p>เลือกตัวละครของคุณ แล้ว<b>ลากบนหน้าจอ</b>เพื่อเดินผ่านร้านริมทางไปหาพี่อิงที่รออยู่ จับมือดูพลุรูปคู่ &amp; บอกรักกันเลย!</p>
+
+    <div class="gender-selector">
+      <div class="gender-card selected" data-gender="male">
+        <div class="gender-icon">👦</div>
+        <div class="gender-label">ตัวละครชาย</div>
+      </div>
+      <div class="gender-card" data-gender="female">
+        <div class="gender-icon">👧</div>
+        <div class="gender-label">ตัวละครหญิง</div>
+      </div>
+    </div>
+
+    <label class="photo-upload-box" for="fw-photo-input">
+      <img id="fw-photo-preview" alt="ตัวอย่างรูปพลุ" />
+      <div class="upload-text">
+        <strong>เลือกรูปคู่จริงของคุณใส่ในพลุ 🖼️</strong>
+        <span id="upload-status">แตะเพื่อเลือกรูปถ่ายจากเครื่อง (มีภาพหมีคู่ให้แล้ว)</span>
+      </div>
+      <input type="file" id="fw-photo-input" accept="image/*" style="display: none;" />
+    </label>
+
+    <button class="btn-primary" id="start-btn">เริ่มเดินไปหาพี่อิง 💕</button>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud-top">
+    <div id="objective-box">ภารกิจ: เดินไปหาพี่อิงที่รออยู่ข้างหน้า 💕</div>
+    <div id="drag-hint">แตะแล้วลากที่หน้าจอเพื่อเดิน 🕹️</div>
+    <div id="stall-toast"></div>
+  </div>
+
+  <!-- ปุ่ม Action -->
+  <div id="action-container">
+    <button class="action-btn" id="action-btn">จับมือพี่อิง 🤝</button>
+  </div>
+
+  <!-- กล่องคำพูดบอกรัก -->
+  <div id="love-dialog">
+    <p class="main-text">“รักเตชิตมากกก” ❤️✨</p>
+    <p class="sub-text">พี่อิงยิ้มหวานแล้วกุมมือแน่นขึ้น: “พี่อิงก็รักเตชิตมากเหมือนกันนะ ไปถ่ายรูปคู่กันต่อมั้ย?” 💕</p>
+  </div>
+
+  <!-- ปุ่มหลังบอกรัก -->
+  <div id="post-buttons">
+    <button class="mini-btn" id="fire-photo-fw-btn">จุดพลุรูปคู่ 🖼️🎆</button>
+    <button class="mini-btn" id="more-fireworks-btn">จุดพลุข้อความ 🎆</button>
+    <button class="mini-btn" id="goto-booth-btn">ไปตู้ถ่ายรูป 📸</button>
+    <button class="mini-btn" id="free-walk-btn">ลากเดินเล่นต่อ 🚶</button>
+    <button class="mini-btn" id="replay-btn">เล่นใหม่ 🔄</button>
+  </div>
+
+  <!-- UI ตู้ถ่ายรูป -->
+  <div id="photobooth-ui">
+    <div class="pb-top">
+      <div class="pb-badge">📸 ตู้ถ่ายรูปสติ๊กเกอร์</div>
+      <button class="pb-close" id="pb-exit-btn">ออก ✕</button>
+    </div>
+    <div id="pb-viewfinder"><div id="pb-countdown"></div></div>
+    <div class="pb-bottom">
+      <div class="pb-row" id="frame-options">
+        <button class="pb-chip active" data-frame="pink">กรอบหัวใจชมพู 💕</button>
+        <button class="pb-chip" data-frame="night">กรอบพลุกลางคืน 🎆</button>
+        <button class="pb-chip" data-frame="polaroid">กรอบโพลารอยด์ ✨</button>
+      </div>
+      <div class="pb-row" id="pose-options">
+        <button class="pb-chip active" data-pose="smile">ท่ายิ้มหวาน 😊</button>
+        <button class="pb-chip" data-pose="cheer">ท่าชูแขนดีใจ 🙌</button>
+        <button class="pb-chip" data-pose="love">ท่าหันมองกัน 🥰</button>
+      </div>
+      <button class="btn-primary" id="pb-snap-btn" style="padding: 11px 20px; font-size: 1.05rem;">ถ่ายรูปเลย! 📸</button>
+    </div>
+  </div>
+
+  <div id="camera-flash"></div>
+
+  <!-- ผลลัพธ์รูปถ่าย -->
+  <div id="photo-result-modal">
+    <img id="captured-img" alt="รูปคู่สุดน่ารัก" />
+    <div class="result-actions">
+      <button class="btn-primary" id="save-photo-btn" style="padding: 11px 24px; font-size: 1rem;">บันทึกรูปลงเครื่อง 💾</button>
+      <button class="mini-btn" id="retake-photo-btn">ถ่ายใหม่อีกครั้ง 🔄</button>
+      <button class="mini-btn" id="close-result-btn">กลับไปเดินเล่น 🚶</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    // ==========================================
+    // 1. ระบบเสียงสังเคราะห์
+    // ==========================================
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playChime(freq = 523.25, duration = 0.35) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.4, now + duration);
+      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function playErrorTone() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.linearRampToValueAtTime(130, now + 0.25);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
+
+    function playFireworkBoom() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const bufferSize = audioCtx.sampleRate * 0.45;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.12));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(420, now);
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(now);
+    }
+
+    function playShutterSound() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const bufferSize = audioCtx.sampleRate * 0.12;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.025));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2200, now);
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(now);
+    }
+
+    // ==========================================
+    // 2. หน้าจอล็อกรหัสเข้าเกม (190769)
+    // ==========================================
+    const SECRET_CODE = '190769';
+    let enteredPin = '';
+    let isUnlocked = false;
+    const lockScreen = document.getElementById('lock-screen');
+    const lockIcon = document.getElementById('lock-icon');
+    const pinDotsEl = document.getElementById('pin-dots');
+    const pinDots = document.querySelectorAll('.pin-dot');
+    const pinError = document.getElementById('pin-error');
+
+    function updatePinUI() {
+      pinDots.forEach((dot, idx) => dot.classList.toggle('filled', idx < enteredPin.length));
+    }
+
+    function handlePinDigit(digit) {
+      if (isUnlocked || enteredPin.length >= 6) return;
+      initAudio();
+      playChime(660, 0.08);
+      enteredPin += digit;
+      pinError.textContent = '';
+      updatePinUI();
+
+      if (enteredPin.length === 6) {
+        if (enteredPin === SECRET_CODE) {
+          isUnlocked = true;
+          lockIcon.textContent = '🔓💖';
+          pinError.style.color = '#80ffdb';
+          pinError.textContent = 'ปลดล็อกสำเร็จ! ยินดีต้อนรับ 💕';
+          playChime(523.25, 0.2);
+          setTimeout(() => playChime(659.25, 0.2), 110);
+          setTimeout(() => playChime(783.99, 0.3), 220);
+          setTimeout(() => {
+            lockScreen.style.opacity = '0';
+            setTimeout(() => { lockScreen.style.display = 'none'; }, 500);
+          }, 600);
+        } else {
+          playErrorTone();
+          pinError.style.color = '#ff8095';
+          pinError.textContent = 'รหัสไม่ถูกต้อง ลองใหม่อีกครั้งนะ 🥺';
+          pinDotsEl.classList.add('shake');
+          setTimeout(() => {
+            pinDotsEl.classList.remove('shake');
+            enteredPin = '';
+            updatePinUI();
+          }, 480);
+        }
+      }
+    }
+
+    document.querySelectorAll('.key-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.num !== undefined) handlePinDigit(btn.dataset.num);
+        else if (btn.dataset.action === 'clear') { enteredPin = ''; pinError.textContent = ''; updatePinUI(); }
+        else if (btn.dataset.action === 'del') { enteredPin = enteredPin.slice(0, -1); pinError.textContent = ''; updatePinUI(); }
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!isUnlocked) {
+        if (e.key >= '0' && e.key <= '9') handlePinDigit(e.key);
+        else if (e.key === 'Backspace') { enteredPin = enteredPin.slice(0, -1); pinError.textContent = ''; updatePinUI(); }
+      }
+    });
+
+    // ==========================================
+    // 3. ตั้งค่าฉาก 3 มิติ + เงา + โทนสีสมจริง
+    // ==========================================
+    const canvas = document.getElementById('game-canvas');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x060918);
+    scene.fog = new THREE.FogExp2(0x080d22, 0.013);
+
+    const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 240);
+    camera.position.set(0, 3.6, 28);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const glowSpriteTex = (() => {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.3, 'rgba(255,255,255,0.75)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    })();
+
+    function addLightGlow(parent, x, y, z, color, scale = 1.4) {
+      const mat = new THREE.SpriteMaterial({
+        map: glowSpriteTex, color, transparent: true, opacity: 0.75,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const sp = new THREE.Sprite(mat);
+      sp.position.set(x, y, z); sp.scale.setScalar(scale);
+      parent.add(sp);
+      return sp;
+    }
+
+    scene.add(new THREE.HemisphereLight(0x6e85e8, 0x1d1628, 0.65));
+
+    const moonLight = new THREE.DirectionalLight(0xbcd4ff, 1.05);
+    moonLight.position.set(16, 22, -24);
+    moonLight.target.position.set(0, 0, 6);
+    moonLight.castShadow = true;
+    moonLight.shadow.mapSize.set(1024, 1024);
+    moonLight.shadow.camera.left = -22; moonLight.shadow.camera.right = 22;
+    moonLight.shadow.camera.top = 28; moonLight.shadow.camera.bottom = -26;
+    moonLight.shadow.camera.near = 2; moonLight.shadow.camera.far = 85;
+    moonLight.shadow.bias = -0.0006;
+    scene.add(moonLight, moonLight.target);
+
+    const fwFlashLight = new THREE.PointLight(0xff5e99, 0, 85);
+    fwFlashLight.position.set(0, 16, -28);
+    scene.add(fwFlashLight);
+
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(3.4, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfff8dc }));
+    moon.position.set(16, 26, -78);
+    scene.add(moon);
+    addLightGlow(scene, 16, 26, -78, 0xdce8ff, 16);
+
+    const starCount = 600;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 180;
+      starPositions[i * 3 + 1] = Math.random() * 65 + 7;
+      starPositions[i * 3 + 2] = (Math.random() - 0.5) * 180 - 20;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35, transparent: true, opacity: 0.9 })));
+
+    const mountainMat = new THREE.MeshStandardMaterial({ color: 0x0d142b, roughness: 0.95 });
+    for (let i = -4; i <= 4; i++) {
+      const h = 10 + (Math.abs(i * 37) % 10), r = 14 + (Math.abs(i * 19) % 8);
+      const mt = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), mountainMat);
+      mt.position.set(i * 19, h / 2 - 0.5, -88 - (Math.abs(i) % 2) * 8);
+      scene.add(mt);
+    }
+
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(130, 60), new THREE.MeshStandardMaterial({ color: 0x152b22, roughness: 0.92 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, 19); ground.receiveShadow = true;
+    scene.add(ground);
+
+    const lakeGeo = new THREE.PlaneGeometry(170, 90, 28, 18);
+    const lake = new THREE.Mesh(lakeGeo, new THREE.MeshStandardMaterial({ color: 0x091a36, roughness: 0.14, metalness: 0.78 }));
+    lake.rotation.x = -Math.PI / 2; lake.position.set(0, -0.06, -56); lake.receiveShadow = true;
+    scene.add(lake);
+    const lakeBasePos = lakeGeo.attributes.position.array.slice();
+
+    const waterLanterns = [];
+    for (let i = 0; i < 8; i++) {
+      const lx = (Math.random() - 0.5) * 26, lz = -17 - Math.random() * 14;
+      const lg = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.08, 8), new THREE.MeshStandardMaterial({ color: 0xffe0b2 }));
+      const paper = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.26), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xffb36b : 0xff85b3 }));
+      paper.position.y = 0.16; lg.add(base, paper);
+      addLightGlow(lg, 0, 0.2, 0, i % 2 === 0 ? 0xffb36b : 0xff85b3, 1.3);
+      lg.position.set(lx, 0, lz); scene.add(lg);
+      waterLanterns.push({ group: lg, baseX: lx, phase: Math.random() * 6 });
+    }
+
+    const pathMesh = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.06, 40), new THREE.MeshStandardMaterial({ color: 0x2f3447, roughness: 0.85 }));
+    pathMesh.position.set(0, 0.01, 7); pathMesh.receiveShadow = true;
+    scene.add(pathMesh);
+
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x4b526b, roughness: 0.8 });
+    [-2.25, 2.25].forEach(cx => {
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 38), curbMat);
+      curb.position.set(cx, 0.06, 8); curb.castShadow = true; curb.receiveShadow = true;
+      scene.add(curb);
+    });
+
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x454c66, roughness: 0.78 });
+    for (let z = -9; z <= 23; z += 1.6) {
+      const stone = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.04, 0.9), stoneMat);
+      stone.position.set((z % 3.2 === 0 ? -0.45 : 0.45), 0.04, z);
+      stone.rotation.y = (Math.random() - 0.5) * 0.12; stone.receiveShadow = true;
+      scene.add(stone);
+    }
+
+    const fenceMat = new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.8 });
+    [-1, 1].forEach(side => {
+      for (let x = 3.8; x <= 14; x += 2.2) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.95, 8), fenceMat);
+        post.position.set(side * x, 0.48, -11); post.castShadow = true;
+        scene.add(post);
+      }
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.08, 0.08), fenceMat);
+      rail.position.set(side * 8.9, 0.75, -11); rail.castShadow = true;
+      scene.add(rail);
+    });
+
+    const deckGroup = new THREE.Group();
+    const deckBase = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.34, 4.8), new THREE.MeshStandardMaterial({ color: 0x6e472b, roughness: 0.78 }));
+    deckBase.position.set(0, 0.15, -13); deckBase.receiveShadow = true; deckBase.castShadow = true;
+    deckGroup.add(deckBase);
+
+    const deckRail = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.08, 0.1), fenceMat);
+    deckRail.position.set(0, 0.85, -15.2);
+    deckGroup.add(deckRail);
+
+    [-3.5, 0, 3.5].forEach(x => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.9, 8), fenceMat);
+      post.position.set(x, 1.0, -15.2); post.castShadow = true; deckGroup.add(post);
+      if (x !== 0) {
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffd07b }));
+        bulb.position.set(x, 2.0, -15.2); deckGroup.add(bulb);
+        addLightGlow(deckGroup, x, 2.0, -15.2, 0xffb86c, 1.8);
+      }
+    });
+    const deckLight = new THREE.PointLight(0xffb86c, 1.15, 13);
+    deckLight.position.set(0, 2.5, -13);
+    deckGroup.add(deckLight);
+    scene.add(deckGroup);
+
+    const targetRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.1, 1.45, 32),
+      new THREE.MeshBasicMaterial({ color: 0xff75a8, side: THREE.DoubleSide, transparent: true, opacity: 0.88 })
+    );
+    targetRing.rotation.x = -Math.PI / 2; targetRing.position.set(0, 0.34, -13); targetRing.visible = false;
+    scene.add(targetRing);
+
+    const lampPositions = [[-2.6, 19], [2.6, 13], [-2.6, 7], [2.6, 1], [-2.6, -5]];
+    lampPositions.forEach(([lx, lz], idx) => {
+      const g = new THREE.Group();
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 3.6, 10), new THREE.MeshStandardMaterial({ color: 0x202534, metalness: 0.4, roughness: 0.5 }));
+      pole.position.y = 1.8; pole.castShadow = true;
+      const globe = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffe8a6 }));
+      globe.position.y = 3.7;
+      g.add(pole, globe);
+      addLightGlow(g, 0, 3.7, 0, 0xffcf87, 2.2);
+      if (idx % 2 === 0) {
+        const light = new THREE.PointLight(0xffd28a, 0.85, 12);
+        light.position.y = 3.5; g.add(light);
+      }
+      g.position.set(lx, 0, lz); scene.add(g);
+    });
+
+    for (let i = 0; i < lampPositions.length - 1; i++) {
+      const [x1, z1] = lampPositions[i], [x2, z2] = lampPositions[i + 1];
+      for (let s = 1; s < 8; s++) {
+        const t = s / 8;
+        const bx = THREE.MathUtils.lerp(x1, x2, t), bz = THREE.MathUtils.lerp(z1, z2, t);
+        const by = 3.6 - Math.sin(t * Math.PI) * 0.55;
+        const miniBulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), new THREE.MeshBasicMaterial({ color: s % 2 === 0 ? 0xffdf91 : 0xff9ec4 }));
+        miniBulb.position.set(bx, by, bz); scene.add(miniBulb);
+        addLightGlow(scene, bx, by, bz, s % 2 === 0 ? 0xffd27d : 0xff85b3, 0.75);
+      }
+    }
+
+    function createTree(x, z, scale = 1) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 1.6, 8), new THREE.MeshStandardMaterial({ color: 0x3d281a, roughness: 0.9 }));
+      trunk.position.y = 0.8; trunk.castShadow = true;
+      const leavesMat = new THREE.MeshStandardMaterial({ color: 0x1a4736, roughness: 0.85 });
+      const cone1 = new THREE.Mesh(new THREE.ConeGeometry(1.2, 2.3, 9), leavesMat);
+      cone1.position.y = 2.3; cone1.castShadow = true;
+      const cone2 = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.9, 9), leavesMat);
+      cone2.position.y = 3.4; cone2.castShadow = true;
+      g.add(trunk, cone1, cone2); g.position.set(x, 0, z); g.scale.setScalar(scale);
+      scene.add(g);
+    }
+    [[-7.8, 21, 1.2], [7.8, 19, 1.3], [-8.5, 9, 1.15], [8.5, 3, 1.25], [-8.4, -7, 1.3], [9.5, -10, 1.25]].forEach(([x, z, s]) => createTree(x, z, s));
+
+    const bushMat = new THREE.MeshStandardMaterial({ color: 0x215741, roughness: 0.88 });
+    [[-3.1, 20], [3.2, 17], [-3.2, 10.5], [3.2, 5.5], [-3.1, -1.5], [3.2, -9.5]].forEach(([bx, bz]) => {
+      const bg = new THREE.Group();
+      const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), bushMat);
+      b1.position.y = 0.35; b1.castShadow = true;
+      const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 10), bushMat);
+      b2.position.set(0.32, 0.25, 0.15); b2.castShadow = true;
+      bg.add(b1, b2); bg.position.set(bx, 0, bz); scene.add(bg);
+    });
+
+    const fireflyCount = 110;
+    const fireflyPos = new Float32Array(fireflyCount * 3);
+    const fireflyBase = [];
+    for (let i = 0; i < fireflyCount; i++) {
+      const fx = (Math.random() - 0.5) * 22, fy = 0.5 + Math.random() * 3.5, fz = -15 + Math.random() * 40;
+      fireflyPos[i * 3] = fx; fireflyPos[i * 3 + 1] = fy; fireflyPos[i * 3 + 2] = fz;
+      fireflyBase.push({ fx, fy, fz, phase: Math.random() * 6.28 });
+    }
+    const fireflyGeo = new THREE.BufferGeometry();
+    fireflyGeo.setAttribute('position', new THREE.BufferAttribute(fireflyPos, 3));
+    scene.add(new THREE.Points(fireflyGeo, new THREE.PointsMaterial({
+      color: 0xffe680, size: 0.25, map: glowSpriteTex, transparent: true, opacity: 0.85,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    })));
+
+    // ==========================================
+    // 4. ร้านริมทาง + ตู้ถ่ายรูป
+    // ==========================================
+    const stallsInfo = [], balloons = [], colliders = [];
+
+    function createSignTexture(title, bgColor, textColor) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgColor; ctx.fillRect(0, 0, 256, 64);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.strokeRect(4, 4, 248, 56);
+      ctx.fillStyle = textColor; ctx.font = 'bold 28px Mali, Tahoma, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(title, 128, 34);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createStall({ x, z, rotY, roofColor, baseColor, signText, type, toastMsg }) {
+      const g = new THREE.Group();
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.0, 1.2), new THREE.MeshStandardMaterial({ color: baseColor, roughness: 0.75 }));
+      counter.position.y = 0.5; counter.castShadow = true; counter.receiveShadow = true;
+      const topCounter = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.1, 1.35), new THREE.MeshStandardMaterial({ color: 0xf7e1c6, roughness: 0.6 }));
+      topCounter.position.y = 1.02; topCounter.castShadow = true;
+      g.add(counter, topCounter);
+
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21 });
+      [[-1.3, -0.5], [1.3, -0.5], [-1.3, 0.5], [1.3, 0.5]].forEach(([px, pz]) => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.5, 8), poleMat);
+        p.position.set(px, 1.25, pz); p.castShadow = true; g.add(p);
+      });
+
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 1.85), new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.55 }));
+      roof.position.set(0, 2.55, 0.1); roof.rotation.x = 0.15; roof.castShadow = true;
+      g.add(roof);
+
+      const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.48), new THREE.MeshBasicMaterial({ map: createSignTexture(signText, roofColor, '#ffffff') }));
+      signMesh.position.set(0, 2.25, 0.74); g.add(signMesh);
+
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfff1a8 }));
+      bulb.position.set(0, 2.38, 0.88); g.add(bulb);
+      addLightGlow(g, 0, 2.38, 0.88, 0xffd28a, 1.6);
+
+      const sLight = new THREE.PointLight(0xffd28a, 0.8, 8);
+      sLight.position.set(0, 2.1, 0.95); g.add(sLight);
+
+      if (type === 'cotton') {
+        [0xff85b3, 0x85e3ff, 0xfff085].forEach((col, idx) => {
+          const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.45), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+          stick.position.set(-0.6 + idx * 0.6, 1.28, 0.2);
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshStandardMaterial({ color: col, roughness: 0.9 }));
+          puff.position.set(-0.6 + idx * 0.6, 1.52, 0.2); puff.castShadow = true;
+          g.add(stick, puff);
+        });
+      } else if (type === 'boba') {
+        [0xd291bc, 0xffdfba, 0xbaffc9].forEach((col, idx) => {
+          const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.07, 0.28, 10), new THREE.MeshStandardMaterial({ color: col }));
+          cup.position.set(-0.55 + idx * 0.55, 1.2, 0.2);
+          const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.22), new THREE.MeshBasicMaterial({ color: 0xff3b7f }));
+          straw.position.set(-0.55 + idx * 0.55, 1.4, 0.2);
+          g.add(cup, straw);
+        });
+      } else if (type === 'flower') {
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.3, 10), new THREE.MeshStandardMaterial({ color: 0xc97b63 }));
+        pot.position.set(-0.6, 1.22, 0.15); g.add(pot);
+        [0xff4d88, 0xffd166, 0xff85a1].forEach((c, idx) => {
+          const fl = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), new THREE.MeshStandardMaterial({ color: c }));
+          fl.position.set(-0.7 + idx * 0.1, 1.44, 0.15); g.add(fl);
+        });
+        [0xff4d88, 0x4cc9f0, 0xffd166].forEach((col, idx) => {
+          const bSphere = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), new THREE.MeshStandardMaterial({ color: col, roughness: 0.2, metalness: 0.15 }));
+          bSphere.scale.y = 1.18; bSphere.position.set(1.1 + idx * 0.22, 2.7 + idx * 0.25, 0.5); bSphere.castShadow = true;
+          g.add(bSphere); balloons.push({ mesh: bSphere, baseY: bSphere.position.y, phase: idx * 1.5 });
+        });
+      }
+
+      g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
+      stallsInfo.push({ x, z, toastMsg });
+      colliders.push({ x, z, hx: 1.0, hz: 1.65 });
+    }
+
+    createStall({ x: -4.4, z: 14.5, rotY: Math.PI / 2, roofColor: '#ff5e99', baseColor: 0x8d5524, signText: 'ร้านสายไหม 🍭', type: 'cotton', toastMsg: '🍭 แวะร้านสายไหม: สายไหมหวานๆ เหมือนความรักของเราเลย!' });
+    createStall({ x: 4.4, z: 9.0, rotY: -Math.PI / 2, roofColor: '#2ec4b6', baseColor: 0x6b442a, signText: 'ชานมไข่มุก 🧋', type: 'boba', toastMsg: '🧋 ร้านชานมริมทาง: รับชานมไข่มุกหวาน 100% สักแก้วให้พี่อิงมั้ย?' });
+    createStall({ x: -4.4, z: 3.0, rotY: Math.PI / 2, roofColor: '#9b5de5', baseColor: 0x7f4f24, signText: 'ดอกไม้&ลูกโป่ง 💐', type: 'flower', toastMsg: '💐 ร้านดอกไม้: ดอกไม้สวยๆ สำหรับพี่อิงคนพิเศษ!' });
+
+    const boothPos = new THREE.Vector3(4.6, 0, -6.5);
+    const boothGroup = new THREE.Group();
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.9, 2.4), new THREE.MeshStandardMaterial({ color: 0xffb3d1, roughness: 0.6 }));
+    backWall.position.set(1.0, 1.45, 0); backWall.castShadow = true; backWall.receiveShadow = true;
+    const sideMat = new THREE.MeshStandardMaterial({ color: 0xfff0f6, roughness: 0.5 });
+    const sideWallL = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.9, 0.16), sideMat);
+    sideWallL.position.set(0.05, 1.45, -1.12); sideWallL.castShadow = true;
+    const sideWallR = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.9, 0.16), sideMat);
+    sideWallR.position.set(0.05, 1.45, 1.12); sideWallR.castShadow = true;
+    const boothRoof = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.25, 2.5), new THREE.MeshStandardMaterial({ color: 0xff4785, roughness: 0.4 }));
+    boothRoof.position.set(0.05, 2.98, 0); boothRoof.castShadow = true;
+    const boothCarpet = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.04, 2.2), new THREE.MeshStandardMaterial({ color: 0xff85b3, roughness: 0.9 }));
+    boothCarpet.position.set(-0.4, 0.02, 0); boothCarpet.receiveShadow = true;
+    const boothSign = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.52), new THREE.MeshBasicMaterial({ map: createSignTexture('PHOTO BOOTH 📸', '#ff1e6e', '#ffffff') }));
+    boothSign.position.set(-1.06, 2.65, 0); boothSign.rotation.y = -Math.PI / 2;
+    boothGroup.add(backWall, sideWallL, sideWallR, boothRoof, boothCarpet, boothSign);
+
+    function createHeartMesh(color = 0xff3b7f, scale = 1) {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0.25);
+      shape.bezierCurveTo(0, 0.45, -0.3, 0.45, -0.3, 0.2);
+      shape.bezierCurveTo(-0.3, 0, 0, -0.15, 0, -0.3);
+      shape.bezierCurveTo(0, -0.15, 0.3, 0, 0.3, 0.2);
+      shape.bezierCurveTo(0.3, 0.45, 0, 0.45, 0, 0.25);
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: false });
+      geo.center();
+      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color }));
+      mesh.scale.setScalar(scale);
+      return mesh;
+    }
+
+    const neonHeartBg = createHeartMesh(0xff2a75, 1.4);
+    neonHeartBg.position.set(0.88, 2.1, 0); neonHeartBg.rotation.y = -Math.PI / 2;
+    boothGroup.add(neonHeartBg);
+
+    for (let i = -3; i <= 3; i++) {
+      const fairyBulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfff59d : 0xffffff }));
+      fairyBulb.position.set(0.88, 2.6 - Math.abs(i) * 0.05, i * 0.3);
+      boothGroup.add(fairyBulb);
+    }
+    const boothLight = new THREE.PointLight(0xfff0f5, 1.4, 9);
+    boothLight.position.set(-1.4, 2.2, 0); boothGroup.add(boothLight);
+
+    boothGroup.position.copy(boothPos); scene.add(boothGroup);
+    colliders.push({ x: 5.1, z: -6.5, hx: 0.9, hz: 1.35 });
+
+    // ==========================================
+    // 5. ตัวละคร 3 มิติ (คนที่รอ = พี่อิง 💕)
+    // ==========================================
+    let selectedGender = 'male';
+
+    function createCharacter(options) {
+      const group = new THREE.Group();
+
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.29, 0.72, 12), new THREE.MeshStandardMaterial({ color: options.shirtColor, roughness: 0.65 }));
+      body.position.y = 1.03; body.scale.z = 0.75; body.castShadow = true;
+      group.add(body);
+
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }));
+      collar.rotation.x = Math.PI / 2; collar.position.y = 1.38;
+      group.add(collar);
+
+      if (options.bagStrapColor) {
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.85, 0.28), new THREE.MeshStandardMaterial({ color: options.bagStrapColor, roughness: 0.6 }));
+        strap.position.set(0.04, 1.02, 0); strap.rotation.z = 0.48;
+        group.add(strap);
+      }
+
+      if (options.isFemale) {
+        const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.43, 0.36, 14), new THREE.MeshStandardMaterial({ color: options.pantsColor, roughness: 0.65 }));
+        skirt.position.y = 0.64; skirt.castShadow = true;
+        group.add(skirt);
+      }
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 20), new THREE.MeshStandardMaterial({ color: 0xffdfc4, roughness: 0.55 }));
+      head.position.y = 1.72; head.castShadow = true;
+      group.add(head);
+
+      const hairMat = new THREE.MeshStandardMaterial({ color: options.hairColor, roughness: 0.78 });
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 18, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+      hair.position.y = 1.75; hair.rotation.x = -0.2; hair.castShadow = true;
+      group.add(hair);
+
+      if (options.isFemale) {
+        const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.58, 12), hairMat);
+        backHair.position.set(0, 1.5, -0.14); backHair.scale.z = 0.6; backHair.castShadow = true;
+        const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.14), hairMat);
+        bangs.position.set(0, 1.88, 0.26);
+        group.add(backHair, bangs);
+
+        const bow = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.09, 0.08), new THREE.MeshBasicMaterial({ color: 0xff4785 }));
+        bow.position.set(0.22, 1.98, 0.14); bow.rotation.z = -0.3;
+        group.add(bow);
+      }
+
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
+      const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), eyeMat);
+      leftEye.position.set(0.11, 1.72, 0.29);
+      const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), eyeMat);
+      rightEye.position.set(-0.11, 1.72, 0.29);
+      group.add(leftEye, rightEye);
+
+      const blushMat = new THREE.MeshBasicMaterial({ color: 0xff8da1, transparent: true, opacity: 0.78 });
+      const blushL = new THREE.Mesh(new THREE.CircleGeometry(0.055, 10), blushMat);
+      blushL.position.set(0.17, 1.65, 0.295);
+      const blushR = new THREE.Mesh(new THREE.CircleGeometry(0.055, 10), blushMat);
+      blushR.position.set(-0.17, 1.65, 0.295);
+      group.add(blushL, blushR);
+
+      const armGroupL = new THREE.Group();
+      armGroupL.position.set(0.35, 1.32, 0);
+      const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.068, 0.48, 10), new THREE.MeshStandardMaterial({ color: options.shirtColor, roughness: 0.65 }));
+      sleeveL.position.y = -0.22; sleeveL.castShadow = true;
+      const handL = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), new THREE.MeshStandardMaterial({ color: 0xffdfc4, roughness: 0.55 }));
+      handL.position.y = -0.49;
+      armGroupL.add(sleeveL, handL);
+      group.add(armGroupL);
+
+      const armGroupR = new THREE.Group();
+      armGroupR.position.set(-0.35, 1.32, 0);
+      armGroupR.add(sleeveL.clone(), handL.clone());
+      group.add(armGroupR);
+
+      const legMat = new THREE.MeshStandardMaterial({ color: options.isFemale ? 0xffdfc4 : options.pantsColor, roughness: 0.75 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+
+      const legGroupL = new THREE.Group();
+      legGroupL.position.set(0.14, 0.65, 0);
+      const legMeshL = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.56, 10), legMat);
+      legMeshL.position.y = -0.28; legMeshL.castShadow = true;
+      const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.11, 0.25), shoeMat);
+      shoeL.position.set(0, -0.59, 0.04); shoeL.castShadow = true;
+      legGroupL.add(legMeshL, shoeL);
+      group.add(legGroupL);
+
+      const legGroupR = new THREE.Group();
+      legGroupR.position.set(-0.14, 0.65, 0);
+      legGroupR.add(legMeshL.clone(), shoeL.clone());
+      group.add(legGroupR);
+
+      return { group, leftArm: armGroupL, rightArm: armGroupR, leftLeg: legGroupL, rightLeg: legGroupR, head };
+    }
+
+    let player = createCharacter({ shirtColor: 0xf4f4f6, pantsColor: 0x1c2833, hairColor: 0x171717, isFemale: false });
+    player.group.position.set(0, 0, 21); player.group.rotation.y = Math.PI;
+    scene.add(player.group);
+
+    function rebuildPlayerCharacter(gender) {
+      const oldPos = player.group.position.clone(), oldRot = player.group.rotation.y;
+      scene.remove(player.group);
+      player = gender === 'female'
+        ? createCharacter({ shirtColor: 0xff85b3, pantsColor: 0xff4785, hairColor: 0x2b1d14, isFemale: true })
+        : createCharacter({ shirtColor: 0xf4f4f6, pantsColor: 0x1c2833, hairColor: 0x171717, isFemale: false });
+      player.group.position.copy(oldPos); player.group.rotation.y = oldRot;
+      scene.add(player.group);
+    }
+
+    // พี่อิง (คนที่ยืนรอ = ผู้หญิง)
+    const partner = createCharacter({
+      shirtColor: 0xcbd0d8, pantsColor: 0x3d405b, hairColor: 0x191412, bagStrapColor: 0x52796f, isFemale: true
+    });
+    partner.group.position.set(0, 0, 6.5); partner.group.rotation.y = 0;
+    scene.add(partner.group);
+
+    const handHeart = createHeartMesh(0xff4785, 0.55);
+    handHeart.visible = false;
+    scene.add(handHeart);
+
+    // ==========================================
+    // 6. ระบบพลุรูปภาพคู่ + พลุข้อความ ("รักเตชิตมากกก" เหมือนเดิม)
+    // ==========================================
+    const fireworks = [], textFireworks = [], photoFireworks = [];
+    const fireworkColors = [0xff4d88, 0xffd166, 0x06d6a0, 0x4cc9f0, 0xc77dff, 0xff7b54];
+    const particleGeo = new THREE.SphereGeometry(0.14, 6, 6);
+
+    const textPhrases = [
+      { text: 'รักเตชิตมากกก', color: 0xff5e99 },
+      { text: 'i love teachit', color: 0x4cc9f0 },
+      { text: 'mu auan teachit', color: 0xffd166 }
+    ];
+    let textPhraseIndex = 0;
+    let photoFireworkData = null;
+
+    function createDefaultBearSelfieCanvas() {
+      const c = document.createElement('canvas');
+      c.width = 240; c.height = 300;
+      const ctx = c.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, 240, 300);
+      bg.addColorStop(0, '#ffe3c8'); bg.addColorStop(1, '#c9b6b0');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 240, 300);
+
+      ctx.fillStyle = '#fff5cc';
+      [40, 120, 200].forEach(x => { ctx.beginPath(); ctx.arc(x, 22, 8, 0, Math.PI * 2); ctx.fill(); });
+
+      // คนขวา (ชายเสื้อขาว)
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(165, 250, 62, 75, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e6c2a8'; ctx.beginPath(); ctx.ellipse(165, 130, 36, 46, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1f1b18'; ctx.beginPath(); ctx.ellipse(165, 88, 36, 20, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#4a3222'; ctx.beginPath(); ctx.arc(132, 85, 13, 0, Math.PI * 2); ctx.arc(198, 85, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 130, 165, 0.65)'; ctx.beginPath(); ctx.arc(146, 136, 11, 0, Math.PI * 2); ctx.arc(184, 136, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8b5e3c'; ctx.beginPath(); ctx.ellipse(165, 142, 16, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3b2416'; ctx.beginPath(); ctx.ellipse(165, 138, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1a1a1a'; ctx.beginPath(); ctx.arc(150, 124, 3.5, 0, Math.PI * 2); ctx.arc(180, 124, 3.5, 0, Math.PI * 2); ctx.fill();
+
+      // คนซ้าย (หญิงฮู้ดเทา สายกระเป๋าเขียว ขยิบตา)
+      ctx.fillStyle = '#cfd4da'; ctx.beginPath(); ctx.ellipse(88, 265, 76, 85, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#4f7758'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(118, 220); ctx.lineTo(100, 300); ctx.stroke();
+      ctx.fillStyle = '#efd0b8'; ctx.beginPath(); ctx.ellipse(84, 165, 38, 44, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1a1615'; ctx.beginPath(); ctx.ellipse(84, 130, 42, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(42, 135, 16, 85);
+      ctx.fillStyle = '#4a3222'; ctx.beginPath(); ctx.arc(48, 118, 14, 0, Math.PI * 2); ctx.arc(118, 118, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 120, 165, 0.72)'; ctx.beginPath(); ctx.arc(64, 174, 12, 0, Math.PI * 2); ctx.arc(104, 174, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8b5e3c'; ctx.beginPath(); ctx.ellipse(84, 180, 17, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3b2416'; ctx.beginPath(); ctx.ellipse(84, 176, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(62, 162); ctx.lineTo(74, 164); ctx.stroke();
+      ctx.fillStyle = '#1a1a1a'; ctx.beginPath(); ctx.arc(98, 162, 3.8, 0, Math.PI * 2); ctx.fill();
+
+      return c;
+    }
+
+    function buildPhotoFireworkData(sourceEl) {
+      const W = 180, H = 225;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+
+      const sw = sourceEl.width || sourceEl.naturalWidth;
+      const sh = sourceEl.height || sourceEl.naturalHeight;
+      const scale = Math.max(W / sw, H / sh);
+      const dw = sw * scale, dh = sh * scale;
+      ctx.drawImage(sourceEl, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+      ctx.globalCompositeOperation = 'destination-in';
+      const mask = ctx.createRadialGradient(W / 2, H / 2, W * 0.25, W / 2, H / 2, W * 0.56);
+      mask.addColorStop(0, 'rgba(0,0,0,1)');
+      mask.addColorStop(0.75, 'rgba(0,0,0,0.88)');
+      mask.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = mask;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+
+      const tex = new THREE.CanvasTexture(c);
+      const imgData = ctx.getImageData(0, 0, W, H).data;
+      const offsets = [], colors = [];
+      for (let y = 0; y < H; y += 3) {
+        for (let x = 0; x < W; x += 3) {
+          const idx = (y * W + x) * 4;
+          if (imgData[idx + 3] > 40) {
+            offsets.push((x - W / 2) / W, (H / 2 - y) / H, (Math.random() - 0.5) * 0.04);
+            colors.push(imgData[idx] / 255, imgData[idx + 1] / 255, imgData[idx + 2] / 255);
+          }
+        }
+      }
+
+      photoFireworkData = {
+        texture: tex,
+        previewUrl: c.toDataURL('image/png'),
+        offsets: new Float32Array(offsets),
+        colors: new Float32Array(colors),
+        count: offsets.length / 3
+      };
+      document.getElementById('fw-photo-preview').src = photoFireworkData.previewUrl;
+    }
+
+    buildPhotoFireworkData(createDefaultBearSelfieCanvas());
+
+    try {
+      const savedImgData = localStorage.getItem('teachit_fw_photo');
+      if (savedImgData) {
+        const img = new Image();
+        img.onload = () => {
+          buildPhotoFireworkData(img);
+          document.getElementById('upload-status').textContent = 'โหลดรูปคู่ของคุณเรียบร้อยแล้ว ✨';
+        };
+        img.src = savedImgData;
+      }
+    } catch (e) {}
+
+    document.getElementById('fw-photo-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          buildPhotoFireworkData(img);
+          document.getElementById('upload-status').textContent = 'ใช้รูปคู่ของคุณในพลุแล้ว! 💖';
+          try {
+            const sc = document.createElement('canvas');
+            const maxDim = 360;
+            const r = Math.min(maxDim / img.width, maxDim / img.height, 1);
+            sc.width = img.width * r; sc.height = img.height * r;
+            sc.getContext('2d').drawImage(img, 0, 0, sc.width, sc.height);
+            localStorage.setItem('teachit_fw_photo', sc.toDataURL('image/jpeg', 0.82));
+          } catch (err) {}
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function sampleTextOffsets(text, worldWidth) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 148;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      let fontSize = 54;
+      ctx.font = `700 ${fontSize}px Mali, Tahoma, sans-serif`;
+      while (ctx.measureText(text).width > 460 && fontSize > 26) {
+        fontSize -= 2;
+        ctx.font = `700 ${fontSize}px Mali, Tahoma, sans-serif`;
+      }
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, c.width / 2, c.height / 2);
+
+      const img = ctx.getImageData(0, 0, c.width, c.height).data;
+      const offsets = [], scale = worldWidth / c.width;
+      for (let y = 0; y < c.height; y += 3) {
+        for (let x = 0; x < c.width; x += 3) {
+          if (img[(y * c.width + x) * 4 + 3] > 110) {
+            offsets.push((x - c.width / 2) * scale, (c.height / 2 - y) * scale, (Math.random() - 0.5) * 0.25);
+          }
+        }
+      }
+      return new Float32Array(offsets);
+    }
+
+    function launchFirework(customX = null, customY = null, textData = null, isPhoto = false) {
+      const x = customX !== null ? customX : (textData || isPhoto ? 0 : (Math.random() - 0.5) * 30);
+      const z = (textData || isPhoto) ? -37 : -32 - Math.random() * 18;
+      const targetY = customY !== null ? customY : (isPhoto ? 14.0 : (textData ? 12.5 + Math.random() * 3.5 : 13 + Math.random() * 9));
+      const color = textData ? textData.color : (isPhoto ? 0xff9ec4 : fireworkColors[Math.floor(Math.random() * fireworkColors.length)]);
+
+      const rocket = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      rocket.position.set(x, 0.5, z); scene.add(rocket);
+      fireworks.push({ type: 'rocket', mesh: rocket, targetY, vy: 18 + Math.random() * 5, color, textData, isPhoto });
+    }
+
+    function launchNextTextFirework(customY = null) {
+      const data = textPhrases[textPhraseIndex % textPhrases.length];
+      textPhraseIndex++;
+      launchFirework(0, customY, data, false);
+    }
+
+    function launchPhotoFirework(customX = 0, customY = 14.2) {
+      launchFirework(customX, customY, null, true);
+    }
+
+    function explodeFirework(pos, color, textData = null, isPhoto = false) {
+      playFireworkBoom();
+      fwFlashLight.color.setHex(color);
+      fwFlashLight.position.set(pos.x, pos.y, pos.z + 6);
+      fwFlashLight.intensity = 3.5;
+
+      if (isPhoto && photoFireworkData) {
+        const pw = camera.aspect < 0.85 ? 9.0 : 12.0;
+        const ph = pw * 1.25;
+        const positions = new Float32Array(photoFireworkData.count * 3);
+        for (let i = 0; i < photoFireworkData.count; i++) {
+          positions[i * 3] = pos.x; positions[i * 3 + 1] = pos.y; positions[i * 3 + 2] = pos.z;
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(photoFireworkData.colors.slice(), 3));
+
+        const pMat = new THREE.PointsMaterial({
+          size: camera.aspect < 0.85 ? 0.42 : 0.52, map: glowSpriteTex, vertexColors: true,
+          transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending
+        });
+        const points = new THREE.Points(geo, pMat);
+        scene.add(points);
+
+        const sMat = new THREE.SpriteMaterial({ map: photoFireworkData.texture, transparent: true, opacity: 0, depthWrite: false });
+        const sprite = new THREE.Sprite(sMat);
+        sprite.position.copy(pos); sprite.scale.set(0.1, 0.1, 1);
+        scene.add(sprite);
+
+        photoFireworks.push({ points, sprite, origin: pos.clone(), pw, ph, age: 0, maxAge: 4.8 });
+        return;
+      }
+
+      if (textData) {
+        const worldWidth = camera.aspect < 0.85 ? 14.5 : 22;
+        const targetOffsets = sampleTextOffsets(textData.text, worldWidth);
+        const count = targetOffsets.length / 3;
+        const positions = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+          positions[i * 3] = pos.x; positions[i * 3 + 1] = pos.y; positions[i * 3 + 2] = pos.z;
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const mat = new THREE.PointsMaterial({
+          color, size: camera.aspect < 0.85 ? 0.55 : 0.72, map: glowSpriteTex,
+          transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending
+        });
+        const points = new THREE.Points(geo, mat);
+        scene.add(points);
+        textFireworks.push({ points, origin: pos.clone(), targetOffsets, age: 0, maxAge: 4.0 });
+        return;
+      }
+
+      for (let i = 0; i < 48; i++) {
+        const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1 });
+        const p = new THREE.Mesh(particleGeo, mat);
+        p.position.copy(pos);
+        const theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1), speed = 4 + Math.random() * 7.5;
+        scene.add(p);
+        fireworks.push({
+          type: 'spark', mesh: p,
+          vx: Math.sin(phi) * Math.cos(theta) * speed, vy: Math.cos(phi) * speed, vz: Math.sin(phi) * Math.sin(theta) * speed,
+          life: 1.0 + Math.random() * 0.45, maxLife: 1.45
+        });
+      }
+    }
+
+    const floatingHearts = [];
+    function spawnFloatingHearts(origin, amount = 10) {
+      for (let i = 0; i < amount; i++) {
+        const h = createHeartMesh(0xff4785, 0.45 + Math.random() * 0.35);
+        h.position.set(origin.x + (Math.random() - 0.5) * 2.2, origin.y + 1.2 + Math.random() * 0.7, origin.z + (Math.random() - 0.5) * 1.5);
+        scene.add(h);
+        floatingHearts.push({ mesh: h, vy: 1.2 + Math.random() * 1.1, vx: (Math.random() - 0.5) * 0.7, life: 2.3 });
+      }
+    }
+
+    // ==========================================
+    // 7. การควบคุมแบบลาก (Floating Drag Joystick)
+    // ==========================================
+    let gameState = 'START', isHoldingHands = false, stateBeforeBooth = 'HOLDING_HANDS';
+    let savedPlayerTransform = null, savedPartnerTransform = null;
+    let fireworkTimer = 0, textFwTimer = 0, fwCycleStep = 0, watchTimer = 0, walkAnimTime = 0;
+
+    const dragJoystick = document.getElementById('drag-joystick');
+    const dragKnob = document.getElementById('drag-knob');
+    const dragState = { active: false, pointerId: null, startX: 0, startY: 0, vecX: 0, vecY: 0 };
+    const maxDragRadius = 46;
+
+    function resetDrag() {
+      dragState.active = false; dragState.pointerId = null; dragState.vecX = 0; dragState.vecY = 0;
+      dragJoystick.style.display = 'none';
+      dragKnob.style.transform = 'translate(-50%, -50%)';
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (gameState !== 'FIND_PARTNER' && gameState !== 'HOLDING_HANDS') return;
+      dragState.active = true; dragState.pointerId = e.pointerId;
+      dragState.startX = e.clientX; dragState.startY = e.clientY;
+      dragState.vecX = 0; dragState.vecY = 0;
+      dragJoystick.style.left = `${e.clientX}px`; dragJoystick.style.top = `${e.clientY}px`;
+      dragJoystick.style.display = 'block';
+      dragKnob.style.transform = 'translate(-50%, -50%)';
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+      const dx = e.clientX - dragState.startX, dy = e.clientY - dragState.startY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 4) {
+        const clamped = Math.min(dist, maxDragRadius), angle = Math.atan2(dy, dx);
+        const kx = Math.cos(angle) * clamped, ky = Math.sin(angle) * clamped;
+        dragKnob.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
+        dragState.vecX = kx / maxDragRadius; dragState.vecY = ky / maxDragRadius;
+      } else {
+        dragKnob.style.transform = 'translate(-50%, -50%)';
+        dragState.vecX = 0; dragState.vecY = 0;
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => { if (dragState.active && e.pointerId === dragState.pointerId) resetDrag(); });
+    window.addEventListener('pointercancel', (e) => { if (dragState.active && e.pointerId === dragState.pointerId) resetDrag(); });
+
+    const keys = { up: false, down: false, left: false, right: false };
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || e.key === 'ArrowUp') keys.up = true;
+      if (k === 's' || e.key === 'ArrowDown') keys.down = true;
+      if (k === 'a' || e.key === 'ArrowLeft') keys.left = true;
+      if (k === 'd' || e.key === 'ArrowRight') keys.right = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || e.key === 'ArrowUp') keys.up = false;
+      if (k === 's' || e.key === 'ArrowDown') keys.down = false;
+      if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
+      if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
+    });
+
+    function resolveCollisions(pos) {
+      pos.x = THREE.MathUtils.clamp(pos.x, -6.2, 6.2);
+      pos.z = THREE.MathUtils.clamp(pos.z, -14.5, 23.0);
+      if (pos.z < -10.4 && Math.abs(pos.x) > 3.1) pos.z = -10.4;
+      for (const box of colliders) {
+        const dx = pos.x - box.x, dz = pos.z - box.z;
+        const px = box.hx + 0.45 - Math.abs(dx), pz = box.hz + 0.45 - Math.abs(dz);
+        if (px > 0 && pz > 0) {
+          if (px < pz) pos.x += dx > 0 ? px : -px;
+          else pos.z += dz > 0 ? pz : -pz;
+        }
+      }
+    }
+
+    // ==========================================
+    // 8. UI Events & Photo Booth
+    // ==========================================
+    const startScreen = document.getElementById('start-screen');
+    const hudTop = document.getElementById('hud-top');
+    const objectiveBox = document.getElementById('objective-box');
+    const stallToast = document.getElementById('stall-toast');
+    const actionContainer = document.getElementById('action-container');
+    const actionBtn = document.getElementById('action-btn');
+    const loveDialog = document.getElementById('love-dialog');
+    const postButtons = document.getElementById('post-buttons');
+    const nameTag = document.getElementById('name-tag');
+    const boothTag = document.getElementById('booth-tag');
+
+    document.querySelectorAll('.gender-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.gender-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedGender = card.dataset.gender;
+        rebuildPlayerCharacter(selectedGender);
+      });
+    });
+
+    document.getElementById('start-btn').addEventListener('click', () => {
+      initAudio();
+      playChime(587.33, 0.35);
+      startScreen.style.opacity = '0';
+      setTimeout(() => { startScreen.style.display = 'none'; }, 500);
+      hudTop.style.display = 'flex';
+      gameState = 'FIND_PARTNER';
+    });
+
+    let currentActionMode = '';
+    function setActionButton(mode, label) {
+      if (currentActionMode !== mode) { currentActionMode = mode; actionBtn.textContent = label; }
+      actionContainer.style.display = 'flex';
+    }
+    function hideActionButton() { currentActionMode = ''; actionContainer.style.display = 'none'; }
+
+    actionBtn.addEventListener('click', () => {
+      if (currentActionMode === 'HOLD_HANDS') {
+        isHoldingHands = true; gameState = 'HOLDING_HANDS';
+        playChime(659.25, 0.35); setTimeout(() => playChime(783.99, 0.45), 140);
+        hideActionButton();
+        objectiveBox.innerHTML = 'ภารกิจ: ลากพาพี่อิงเดินไปดูพลุริมน้ำ (หรือแวะตู้ถ่ายรูป) ✨🎆';
+        targetRing.visible = true; handHeart.visible = true;
+        partner.group.rotation.y = player.group.rotation.y;
+        spawnFloatingHearts(player.group.position, 6);
+      }
+      else if (currentActionMode === 'PHOTO_BOOTH') {
+        enterPhotoBooth();
+      }
+      else if (currentActionMode === 'CONFESS') {
+        gameState = 'CONFESSED'; hideActionButton();
+        objectiveBox.innerHTML = 'ช่วงเวลาแสนหวานใต้แสงพลุ ❤️🎆';
+        loveDialog.classList.add('show'); postButtons.style.display = 'flex';
+        playChime(523.25, 0.3);
+        setTimeout(() => playChime(659.25, 0.3), 120);
+        setTimeout(() => playChime(783.99, 0.4), 240);
+        setTimeout(() => playChime(1046.5, 0.6), 360);
+        spawnFloatingHearts(player.group.position, 18);
+
+        // พลุเขียนว่า "รักเตชิตมากกก" และข้อความทั้งหมดเหมือนเดิม + พลุรูปคู่!
+        launchPhotoFirework(0, 14.5);
+        textPhraseIndex = 0;
+        setTimeout(() => launchNextTextFirework(13.5), 2200);
+        setTimeout(() => launchNextTextFirework(15.0), 4200);
+        setTimeout(() => launchNextTextFirework(12.8), 6200);
+      }
+    });
+
+    document.getElementById('fire-photo-fw-btn').addEventListener('click', () => {
+      launchPhotoFirework(0, 14.2); spawnFloatingHearts(player.group.position, 6);
+    });
+    document.getElementById('more-fireworks-btn').addEventListener('click', () => {
+      launchNextTextFirework();
+      setTimeout(() => launchFirework(-7, 14), 150);
+      setTimeout(() => launchFirework(7, 15), 300);
+      spawnFloatingHearts(player.group.position, 6);
+    });
+    document.getElementById('goto-booth-btn').addEventListener('click', () => {
+      loveDialog.classList.remove('show'); postButtons.style.display = 'none'; enterPhotoBooth();
+    });
+    document.getElementById('free-walk-btn').addEventListener('click', () => {
+      loveDialog.classList.remove('show'); postButtons.style.display = 'none';
+      gameState = 'HOLDING_HANDS';
+      objectiveBox.innerHTML = 'ลากเดินเล่นจับมือพี่อิง แวะร้านริมทาง หรือเข้าตู้ถ่ายรูปได้เลย 💕';
+    });
+    document.getElementById('replay-btn').addEventListener('click', () => {
+      isHoldingHands = false; resetDrag(); gameState = 'FIND_PARTNER';
+      player.group.position.set(0, 0, 21); player.group.rotation.y = Math.PI;
+      partner.group.position.set(0, 0, 6.5); partner.group.rotation.y = 0;
+      resetLimbs(player); resetLimbs(partner);
+      handHeart.visible = false; targetRing.visible = false;
+      loveDialog.classList.remove('show'); postButtons.style.display = 'none'; hideActionButton();
+      objectiveBox.innerHTML = 'ภารกิจ: เดินไปหาพี่อิงที่รออยู่ข้างหน้า 💕';
+    });
+
+    function resetLimbs(char) {
+      char.leftArm.rotation.set(0, 0, 0); char.rightArm.rotation.set(0, 0, 0);
+      char.leftLeg.rotation.set(0, 0, 0); char.rightLeg.rotation.set(0, 0, 0);
+      char.head.rotation.set(0, 0, 0);
+    }
+
+    const photoboothUI = document.getElementById('photobooth-ui');
+    const pbCountdown = document.getElementById('pb-countdown');
+    const cameraFlash = document.getElementById('camera-flash');
+    const photoResultModal = document.getElementById('photo-result-modal');
+    const capturedImg = document.getElementById('captured-img');
+    let selectedFrame = 'pink', selectedPose = 'smile', lastGeneratedPhotoUrl = '';
+
+    function applyBoothPose(pose) {
+      resetLimbs(player); resetLimbs(partner);
+      if (pose === 'smile' && isHoldingHands) {
+        player.rightArm.rotation.z = -0.22; player.rightArm.rotation.x = 0.25;
+        partner.leftArm.rotation.z = 0.22; partner.leftArm.rotation.x = 0.25;
+      } else if (pose === 'cheer') {
+        player.leftArm.rotation.z = 2.5; player.rightArm.rotation.z = -2.5;
+        partner.leftArm.rotation.z = 2.5; partner.rightArm.rotation.z = -2.5;
+      } else if (pose === 'love') {
+        player.head.rotation.y = -0.45; partner.head.rotation.y = 0.45;
+        if (isHoldingHands) {
+          player.rightArm.rotation.z = -0.22; player.rightArm.rotation.x = 0.25;
+          partner.leftArm.rotation.z = 0.22; partner.leftArm.rotation.x = 0.25;
+        }
+      }
+    }
+
+    function enterPhotoBooth() {
+      resetDrag(); stateBeforeBooth = gameState;
+      savedPlayerTransform = { pos: player.group.position.clone(), rotY: player.group.rotation.y };
+      savedPartnerTransform = { pos: partner.group.position.clone(), rotY: partner.group.rotation.y };
+      gameState = 'PHOTO_BOOTH'; hideActionButton(); hudTop.style.display = 'none';
+      nameTag.style.display = 'none'; boothTag.style.display = 'none';
+
+      if (isHoldingHands) {
+        player.group.position.set(4.15, 0, -6.14); player.group.rotation.y = -Math.PI / 2;
+        partner.group.position.set(4.15, 0, -6.86); partner.group.rotation.y = -Math.PI / 2;
+        handHeart.visible = true; handHeart.position.set(4.15, 1.0, -6.5);
+      } else {
+        player.group.position.set(4.15, 0, -6.5); player.group.rotation.y = -Math.PI / 2;
+      }
+      applyBoothPose(selectedPose);
+      photoboothUI.style.display = 'flex';
+    }
+
+    function exitPhotoBooth() {
+      photoboothUI.style.display = 'none'; photoResultModal.style.display = 'none'; hudTop.style.display = 'flex';
+      if (savedPlayerTransform) { player.group.position.copy(savedPlayerTransform.pos); player.group.rotation.y = savedPlayerTransform.rotY; }
+      if (savedPartnerTransform) { partner.group.position.copy(savedPartnerTransform.pos); partner.group.rotation.y = savedPartnerTransform.rotY; }
+      resetLimbs(player); resetLimbs(partner);
+      if (stateBeforeBooth === 'CONFESSED') { gameState = 'HOLDING_HANDS'; player.group.position.set(2.4, 0, -6.5); }
+      else { gameState = stateBeforeBooth; }
+      objectiveBox.innerHTML = isHoldingHands ? 'ลากเดินเล่นจับมือพี่อิง หรือไปดูพลุริมน้ำกันต่อ 💕' : 'ภารกิจ: เดินไปหาพี่อิงที่รออยู่ข้างหน้า 💕';
+    }
+
+    document.getElementById('pb-exit-btn').addEventListener('click', exitPhotoBooth);
+    document.querySelectorAll('#frame-options .pb-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#frame-options .pb-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); selectedFrame = btn.dataset.frame;
+      });
+    });
+    document.querySelectorAll('#pose-options .pb-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#pose-options .pb-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); selectedPose = btn.dataset.pose; applyBoothPose(selectedPose);
+      });
+    });
+
+    function capturePhotoWithFrame() {
+      renderer.render(scene, camera);
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = 720; outCanvas.height = 880;
+      const ctx = outCanvas.getContext('2d');
+
+      if (selectedFrame === 'pink') {
+        const grad = ctx.createLinearGradient(0, 0, 720, 880);
+        grad.addColorStop(0, '#ff9ec4'); grad.addColorStop(1, '#ff5e99'); ctx.fillStyle = grad;
+      } else if (selectedFrame === 'night') {
+        const grad = ctx.createLinearGradient(0, 0, 720, 880);
+        grad.addColorStop(0, '#141e46'); grad.addColorStop(1, '#3b1c5c'); ctx.fillStyle = grad;
+      } else { ctx.fillStyle = '#fff9f2'; }
+      ctx.fillRect(0, 0, 720, 880);
+
+      const srcW = canvas.width, srcH = canvas.height;
+      const cropSize = Math.min(srcW, srcH) * 0.72;
+      const sx = (srcW - cropSize) / 2, sy = Math.max(0, (srcH - cropSize) / 2 - srcH * 0.03);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(42, 42, 636, 636);
+      ctx.drawImage(canvas, sx, sy, cropSize, cropSize, 56, 56, 608, 608);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = selectedFrame === 'polaroid' ? '#ff2a75' : '#ffffff';
+      ctx.font = 'bold 42px Mali, Tahoma, sans-serif';
+      ctx.fillText(isHoldingHands ? 'พี่อิง ❤️ รักเตชิตมากกก' : 'ความทรงจำคืนนี้ ✨', 360, 742);
+
+      ctx.fillStyle = selectedFrame === 'polaroid' ? '#666666' : '#ffe3f1';
+      ctx.font = '600 24px Mali, Tahoma, sans-serif';
+      ctx.fillText(`I Love Teachit  •  Mu Auan Teachit  •  ${new Date().toLocaleDateString('th-TH')}`, 360, 800);
+
+      ctx.font = '38px sans-serif';
+      if (selectedFrame === 'pink') { ctx.fillText('💕', 78, 86); ctx.fillText('💖', 642, 86); ctx.fillText('🌸', 78, 646); ctx.fillText('🎀', 642, 646); }
+      else if (selectedFrame === 'night') { ctx.fillText('🎆', 78, 86); ctx.fillText('✨', 642, 86); ctx.fillText('🌙', 78, 646); ctx.fillText('🎇', 642, 646); }
+      else { ctx.fillText('📸', 78, 86); ctx.fillText('✨', 642, 86); }
+
+      lastGeneratedPhotoUrl = outCanvas.toDataURL('image/png');
+      capturedImg.src = lastGeneratedPhotoUrl;
+      photoboothUI.style.display = 'none'; photoResultModal.style.display = 'flex';
+    }
+
+    let isSnapping = false;
+    document.getElementById('pb-snap-btn').addEventListener('click', () => {
+      if (isSnapping) return; isSnapping = true;
+      let count = 3; pbCountdown.textContent = count; playChime(660, 0.15);
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) { pbCountdown.textContent = count; playChime(660, 0.15); }
+        else {
+          clearInterval(timer); pbCountdown.textContent = ''; playShutterSound();
+          cameraFlash.style.opacity = '1'; setTimeout(() => { cameraFlash.style.opacity = '0'; }, 80);
+          setTimeout(() => { capturePhotoWithFrame(); isSnapping = false; }, 180);
+        }
+      }, 750);
+    });
+
+    document.getElementById('save-photo-btn').addEventListener('click', () => {
+      if (!lastGeneratedPhotoUrl) return;
+      const a = document.createElement('a'); a.href = lastGeneratedPhotoUrl; a.download = `photo-ping-teachit-${Date.now()}.png`; a.click();
+    });
+    document.getElementById('retake-photo-btn').addEventListener('click', () => {
+      photoResultModal.style.display = 'none'; photoboothUI.style.display = 'flex';
+    });
+    document.getElementById('close-result-btn').addEventListener('click', exitPhotoBooth);
+
+    // ==========================================
+    // 9. Main Game Loop
+    // ==========================================
+    function updateFloatingTag(element, worldPos) {
+      const p = worldPos.clone().project(camera);
+      if (p.z < 1 && p.x >= -1.1 && p.x <= 1.1 && p.y >= -1.1 && p.y <= 1.1) {
+        element.style.left = `${(p.x * 0.5 + 0.5) * window.innerWidth}px`;
+        element.style.top = `${(-p.y * 0.5 + 0.5) * window.innerHeight}px`;
+        element.style.display = 'block';
+      } else { element.style.display = 'none'; }
+    }
+
+    function lerpAngle(a, b, t) {
+      let diff = b - a;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      return a + diff * t;
+    }
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      balloons.forEach(b => { b.mesh.position.y = b.baseY + Math.sin(elapsed * 2.2 + b.phase) * 0.14; });
+      waterLanterns.forEach(wl => {
+        wl.group.position.y = Math.sin(elapsed * 2 + wl.phase) * 0.04;
+        wl.group.position.x = wl.baseX + Math.sin(elapsed * 0.6 + wl.phase) * 0.25;
+      });
+
+      const lakeAttr = lakeGeo.attributes.position;
+      for (let i = 0; i < lakeAttr.count; i++) {
+        const bx = lakeBasePos[i * 3], by = lakeBasePos[i * 3 + 1];
+        lakeAttr.array[i * 3 + 2] = Math.sin(bx * 0.25 + elapsed * 1.8) * 0.06 + Math.cos(by * 0.3 + elapsed * 1.4) * 0.05;
+      }
+      lakeAttr.needsUpdate = true; lakeGeo.computeVertexNormals();
+
+      const ffArr = fireflyGeo.attributes.position.array;
+      for (let i = 0; i < fireflyCount; i++) {
+        const fb = fireflyBase[i];
+        ffArr[i * 3] = fb.fx + Math.sin(elapsed * 0.9 + fb.phase) * 0.45;
+        ffArr[i * 3 + 1] = fb.fy + Math.cos(elapsed * 1.2 + fb.phase) * 0.25;
+      }
+      fireflyGeo.attributes.position.needsUpdate = true;
+
+      if (fwFlashLight.intensity > 0) fwFlashLight.intensity = Math.max(0, fwFlashLight.intensity - dt * 4.5);
+
+      let moveMag = 0;
+      if (gameState === 'FIND_PARTNER' || gameState === 'HOLDING_HANDS') {
+        let moveX = dragState.vecX, moveZ = dragState.vecY;
+        if (keys.up) moveZ -= 1; if (keys.down) moveZ += 1;
+        if (keys.left) moveX -= 1; if (keys.right) moveX += 1;
+
+        const len = Math.hypot(moveX, moveZ);
+        if (len > 0.05) {
+          const clampedLen = Math.min(len, 1);
+          const dirX = moveX / len, dirZ = moveZ / len;
+          moveMag = clampedLen;
+
+          const speed = 5.6 * clampedLen;
+          player.group.position.x += dirX * speed * dt;
+          player.group.position.z += dirZ * speed * dt;
+          resolveCollisions(player.group.position);
+
+          player.group.rotation.y = lerpAngle(player.group.rotation.y, Math.atan2(dirX, dirZ), 12 * dt);
+        }
+      }
+
+      if (moveMag > 0.05) {
+        walkAnimTime += dt * (6 + moveMag * 5);
+        const swing = Math.sin(walkAnimTime) * 0.58 * moveMag;
+        player.leftLeg.rotation.x = swing; player.rightLeg.rotation.x = -swing;
+        player.leftArm.rotation.x = -swing * 0.7;
+        if (!isHoldingHands) player.rightArm.rotation.x = swing * 0.7;
+      } else if (gameState !== 'PHOTO_BOOTH') {
+        player.leftLeg.rotation.x = THREE.MathUtils.lerp(player.leftLeg.rotation.x, 0, 10 * dt);
+        player.rightLeg.rotation.x = THREE.MathUtils.lerp(player.rightLeg.rotation.x, 0, 10 * dt);
+        player.leftArm.rotation.x = THREE.MathUtils.lerp(player.leftArm.rotation.x, 0, 10 * dt);
+        if (!isHoldingHands) player.rightArm.rotation.x = THREE.MathUtils.lerp(player.rightArm.rotation.x, 0, 10 * dt);
+      }
+
+      if (gameState === 'FIND_PARTNER' || gameState === 'HOLDING_HANDS') {
+        let nearMsg = '';
+        for (const st of stallsInfo) {
+          if (Math.hypot(player.group.position.x - st.x, player.group.position.z - st.z) < 3.6) { nearMsg = st.toastMsg; break; }
+        }
+        if (nearMsg) { stallToast.textContent = nearMsg; stallToast.style.display = 'block'; }
+        else { stallToast.style.display = 'none'; }
+      } else { stallToast.style.display = 'none'; }
+
+      if (gameState === 'FIND_PARTNER') {
+        const dx = player.group.position.x - partner.group.position.x;
+        const dz = player.group.position.z - partner.group.position.z;
+        const distPartner = Math.hypot(dx, dz);
+        partner.group.rotation.y = lerpAngle(partner.group.rotation.y, Math.atan2(dx, dz), 5 * dt);
+
+        const distBooth = Math.hypot(player.group.position.x - 3.2, player.group.position.z - (-6.5));
+        if (distPartner < 2.3) setActionButton('HOLD_HANDS', 'จับมือพี่อิง 🤝');
+        else if (distBooth < 2.3) setActionButton('PHOTO_BOOTH', 'เข้าตู้ถ่ายรูป 📸');
+        else hideActionButton();
+      }
+      else if (gameState === 'HOLDING_HANDS') {
+        const rotY = player.group.rotation.y;
+        const offsetX = -0.68 * Math.cos(rotY), offsetZ = 0.68 * Math.sin(rotY);
+
+        partner.group.position.x = THREE.MathUtils.lerp(partner.group.position.x, player.group.position.x + offsetX, 14 * dt);
+        partner.group.position.z = THREE.MathUtils.lerp(partner.group.position.z, player.group.position.z + offsetZ, 14 * dt);
+        partner.group.rotation.y = lerpAngle(partner.group.rotation.y, rotY, 12 * dt);
+
+        player.rightArm.rotation.z = -0.22; player.rightArm.rotation.x = 0.25;
+        partner.leftArm.rotation.z = 0.22; partner.leftArm.rotation.x = 0.25;
+
+        const midX = (player.group.position.x + partner.group.position.x) * 0.5;
+        const midZ = (player.group.position.z + partner.group.position.z) * 0.5;
+        handHeart.position.set(midX, 0.95 + Math.sin(elapsed * 4) * 0.06, midZ);
+        handHeart.rotation.y = elapsed * 2;
+
+        if (moveMag > 0.05) {
+          const swing = Math.sin(walkAnimTime) * 0.58 * moveMag;
+          partner.leftLeg.rotation.x = swing; partner.rightLeg.rotation.x = -swing; partner.rightArm.rotation.x = swing * 0.7;
+        } else {
+          partner.leftLeg.rotation.x = THREE.MathUtils.lerp(partner.leftLeg.rotation.x, 0, 10 * dt);
+          partner.rightLeg.rotation.x = THREE.MathUtils.lerp(partner.rightLeg.rotation.x, 0, 10 * dt);
+          partner.rightArm.rotation.x = THREE.MathUtils.lerp(partner.rightArm.rotation.x, 0, 10 * dt);
+        }
+
+        targetRing.scale.setScalar(1 + Math.sin(elapsed * 4) * 0.1);
+
+        const distBooth = Math.hypot(player.group.position.x - 3.2, player.group.position.z - (-6.5));
+        if (distBooth < 2.3) setActionButton('PHOTO_BOOTH', 'ถ่ายรูปคู่กับพี่อิง 📸');
+        else hideActionButton();
+
+        const distToDeck = Math.hypot(player.group.position.x, player.group.position.z - (-13));
+        if (distToDeck < 2.2) {
+          gameState = 'WATCHING_FIREWORKS';
+          resetDrag(); hideActionButton(); targetRing.visible = false;
+          objectiveBox.innerHTML = 'กำลังชมพลุแสนสวยกับพี่อิง... 🎆✨';
+          watchTimer = 0;
+
+          textPhraseIndex = 0; fwCycleStep = 0;
+          launchNextTextFirework(14);
+          setTimeout(() => launchPhotoFirework(0, 14.5), 2200);
+        }
+      }
+      else if (gameState === 'WATCHING_FIREWORKS' || gameState === 'CONFESSED') {
+        player.group.position.x = THREE.MathUtils.lerp(player.group.position.x, 0.34, 4 * dt);
+        player.group.position.z = THREE.MathUtils.lerp(player.group.position.z, -13, 4 * dt);
+        player.group.rotation.y = lerpAngle(player.group.rotation.y, Math.PI, 6 * dt);
+
+        partner.group.position.x = THREE.MathUtils.lerp(partner.group.position.x, -0.34, 4 * dt);
+        partner.group.position.z = THREE.MathUtils.lerp(partner.group.position.z, -13, 4 * dt);
+        partner.group.rotation.y = lerpAngle(partner.group.rotation.y, Math.PI, 6 * dt);
+
+        player.leftLeg.rotation.x = 0; player.rightLeg.rotation.x = 0;
+        partner.leftLeg.rotation.x = 0; partner.rightLeg.rotation.x = 0;
+        player.leftArm.rotation.x = 0; partner.rightArm.rotation.x = 0;
+        player.rightArm.rotation.z = -0.22; player.rightArm.rotation.x = 0.25;
+        partner.leftArm.rotation.z = 0.22; partner.leftArm.rotation.x = 0.25;
+
+        handHeart.position.set(0, 0.95 + Math.sin(elapsed * 4) * 0.06, -13);
+        handHeart.rotation.y = elapsed * 2;
+
+        fireworkTimer += dt;
+        if (fireworkTimer > 1.4) { fireworkTimer = 0; launchFirework(); }
+
+        textFwTimer += dt;
+        if (textFwTimer > 3.6) {
+          textFwTimer = 0; fwCycleStep++;
+          if (fwCycleStep % 4 === 2) launchPhotoFirework(0, 14.2);
+          else launchNextTextFirework();
+        }
+
+        if (gameState === 'WATCHING_FIREWORKS') {
+          watchTimer += dt;
+          if (watchTimer > 1.8) setActionButton('CONFESS', 'บอกรัก ❤️');
+        }
+      }
+
+      if (gameState === 'PHOTO_BOOTH') {
+        camera.position.lerp(new THREE.Vector3(1.15, 1.48, -6.5), 10 * dt);
+        camera.lookAt(4.3, 1.38, -6.5);
+      } else if (gameState === 'WATCHING_FIREWORKS' || gameState === 'CONFESSED') {
+        camera.position.lerp(new THREE.Vector3(1.6, 2.2, -7.0), 2.5 * dt);
+        camera.lookAt(0, 8.2, -32);
+      } else {
+        camera.position.lerp(new THREE.Vector3(player.group.position.x * 0.72, 3.25, player.group.position.z + 6.4), 5.5 * dt);
+        camera.lookAt(player.group.position.x * 0.9, 1.55, player.group.position.z - 5.5);
+      }
+
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i];
+        if (fw.type === 'rocket') {
+          fw.mesh.position.y += fw.vy * dt;
+          if (fw.mesh.position.y >= fw.targetY) {
+            explodeFirework(fw.mesh.position, fw.color, fw.textData, fw.isPhoto);
+            scene.remove(fw.mesh); fireworks.splice(i, 1);
+          }
+        } else {
+          fw.vy -= 5.5 * dt;
+          fw.mesh.position.x += fw.vx * dt; fw.mesh.position.y += fw.vy * dt; fw.mesh.position.z += fw.vz * dt;
+          fw.life -= dt; fw.mesh.material.opacity = Math.max(0, fw.life / fw.maxLife);
+          if (fw.life <= 0) { scene.remove(fw.mesh); fw.mesh.material.dispose(); fireworks.splice(i, 1); }
+        }
+      }
+
+      for (let i = textFireworks.length - 1; i >= 0; i--) {
+        const tf = textFireworks[i];
+        tf.age += dt;
+        const p = Math.min(tf.age / 0.45, 1), ease = 1 - Math.pow(1 - p, 3);
+        const driftY = tf.age > 0.6 ? (tf.age - 0.6) * 0.35 : 0;
+        const posArr = tf.points.geometry.attributes.position.array, count = tf.targetOffsets.length / 3;
+        for (let j = 0; j < count; j++) {
+          posArr[j * 3] = tf.origin.x + tf.targetOffsets[j * 3] * ease;
+          posArr[j * 3 + 1] = tf.origin.y + tf.targetOffsets[j * 3 + 1] * ease - driftY;
+          posArr[j * 3 + 2] = tf.origin.z + tf.targetOffsets[j * 3 + 2] * ease;
+        }
+        tf.points.geometry.attributes.position.needsUpdate = true;
+        if (tf.age > tf.maxAge - 1.1) tf.points.material.opacity = Math.max(0, (tf.maxAge - tf.age) / 1.1);
+        if (tf.age >= tf.maxAge) {
+          scene.remove(tf.points); tf.points.geometry.dispose(); tf.points.material.dispose();
+          textFireworks.splice(i, 1);
+        }
+      }
+
+      for (let i = photoFireworks.length - 1; i >= 0; i--) {
+        const pf = photoFireworks[i];
+        pf.age += dt;
+        const p = Math.min(pf.age / 0.55, 1), ease = 1 - Math.pow(1 - p, 3);
+        const driftY = pf.age > 0.8 ? (pf.age - 0.8) * 0.25 : 0;
+
+        const posArr = pf.points.geometry.attributes.position.array;
+        const offs = photoFireworkData.offsets;
+        const count = pf.points.geometry.attributes.position.count;
+        for (let j = 0; j < count; j++) {
+          posArr[j * 3] = pf.origin.x + offs[j * 3] * pf.pw * ease;
+          posArr[j * 3 + 1] = pf.origin.y + offs[j * 3 + 1] * pf.ph * ease - driftY;
+          posArr[j * 3 + 2] = pf.origin.z + offs[j * 3 + 2] * ease;
+        }
+        pf.points.geometry.attributes.position.needsUpdate = true;
+
+        pf.sprite.position.y = pf.origin.y - driftY;
+        pf.sprite.scale.set(pf.pw * ease, pf.ph * ease, 1);
+
+        let fadeOut = 1;
+        if (pf.age > pf.maxAge - 1.1) fadeOut = Math.max(0, (pf.maxAge - pf.age) / 1.1);
+        const spriteFadeIn = Math.min(Math.max((pf.age - 0.25) / 0.55, 0), 1);
+
+        pf.points.material.opacity = 0.95 * fadeOut;
+        pf.sprite.material.opacity = 0.88 * spriteFadeIn * fadeOut;
+
+        if (pf.age >= pf.maxAge) {
+          scene.remove(pf.points, pf.sprite);
+          pf.points.geometry.dispose(); pf.points.material.dispose();
+          pf.sprite.material.dispose(); photoFireworks.splice(i, 1);
+        }
+      }
+
+      for (let i = floatingHearts.length - 1; i >= 0; i--) {
+        const fh = floatingHearts[i];
+        fh.mesh.position.y += fh.vy * dt; fh.mesh.position.x += fh.vx * dt; fh.mesh.rotation.y += 2 * dt;
+        fh.life -= dt;
+        if (fh.life <= 0) { scene.remove(fh.mesh); floatingHearts.splice(i, 1); }
+      }
+
+      if (gameState !== 'START' && gameState !== 'PHOTO_BOOTH') {
+        updateFloatingTag(nameTag, new THREE.Vector3(partner.group.position.x, 2.38, partner.group.position.z));
+        updateFloatingTag(boothTag, new THREE.Vector3(boothPos.x, 3.3, boothPos.z));
+      } else {
+        nameTag.style.display = 'none'; boothTag.style.display = 'none';
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
